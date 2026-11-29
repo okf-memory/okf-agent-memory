@@ -20,11 +20,28 @@ func StripFences(text string) string {
 	return fenceRegex.ReplaceAllString(text, "")
 }
 
-// LinkRegex matches markdown links `[label](href.md)`
-var linkRegex = regexp.MustCompile(`\]\(([^)\s]+\.md)(?:#[^)]*)?\)`)
+// allLinkRegex matches CommonMark inline links and images `[label](dest)` / `![alt](dest)`,
+// supporting both angle-bracket destinations (`<a b.md>`) and bare destinations (`x.md`),
+// with optional link titles (`"title"` or `'title'`).
+var allLinkRegex = regexp.MustCompile(`\]\(\s*(?:<([^<>\r\n]*)>|([^)\s]+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)`)
 
-// allLinkRegex matches any standard markdown link or image `[label](href)` / `![alt](href)`.
-var allLinkRegex = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+// extractMarkdownLinks returns all CommonMark link and image destinations in text,
+// stripping surrounding `<` `>` delimiters from angle-bracket destinations.
+func extractMarkdownLinks(text string) []string {
+	matches := allLinkRegex.FindAllStringSubmatch(text, -1)
+	if len(matches) == 0 {
+		return nil
+	}
+	dests := make([]string, 0, len(matches))
+	for _, m := range matches {
+		if m[1] != "" {
+			dests = append(dests, m[1])
+		} else {
+			dests = append(dests, m[2])
+		}
+	}
+	return dests
+}
 
 // ErrSupersededCycle is returned when following superseded_by links encounters a cycle.
 var ErrSupersededCycle = errors.New("cyclic superseded_by chain detected")
@@ -657,10 +674,7 @@ func (b *Bundle) buildGraph() {
 	for id, concept := range b.Concepts {
 		// 1. Body Markdown links (§6.1)
 		body := StripFences(concept.Body)
-		matches := allLinkRegex.FindAllStringSubmatch(body, -1)
-
-		for _, match := range matches {
-			href := match[1]
+		for _, href := range extractMarkdownLinks(body) {
 			rp := b.ResolvePath(concept.Path, href)
 
 			switch rp.Kind {
@@ -774,10 +788,7 @@ func (b *Bundle) buildGraph() {
 	// Also check for broken links inside directory indexes (index.md)
 	for idxPath, idxContent := range b.Indexes {
 		body := StripFences(idxContent)
-		matches := allLinkRegex.FindAllStringSubmatch(body, -1)
-
-		for _, match := range matches {
-			href := match[1]
+		for _, href := range extractMarkdownLinks(body) {
 			rp := b.ResolvePath(idxPath, href)
 
 			switch rp.Kind {

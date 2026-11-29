@@ -297,3 +297,68 @@ No body links here.
 		t.Fatalf("expected 0 orphans when connected via executor.resource, got %v", b.Orphans)
 	}
 }
+
+func TestCommonMarkAngleBracketLinkDestinations(t *testing.T) {
+	// Regression test for #69: CommonMark angle-bracket link destinations (<x.md>,
+	// <a b.md>, <pic.png>) and optional link titles must resolve cleanly without
+	// leaving < or > in the target path.
+	dir := t.TempDir()
+	writeTestFile(t, dir, "index.md", "---\nokf_version: \"0.3\"\n---\n\n# Root\n")
+	writeTestFile(t, dir, "a/index.md", `# Section A
+
+- [X](<x.md>) - Concept X
+- [Y](y.md "Concept Y") - Concept Y
+- [A B](<a b.md> "Spaced") - Concept with spaces
+`)
+	writeTestFile(t, dir, "a/x.md", `---
+type: Note
+title: X
+description: Concept X
+---
+
+See [y](<y.md>).
+`)
+	writeTestFile(t, dir, "a/a b.md", `---
+type: Note
+title: A B
+description: Concept with spaces
+---
+
+Back to [x](<x.md#section>).
+`)
+	writeTestFile(t, dir, "a/y.md", `---
+type: Note
+title: Y
+description: Concept Y
+---
+
+See [x](<x.md>), [spaced](<a b.md>), ![p](<pic.png>), [titled](x.md "X title"), and [empty](<>).
+`)
+	writeTestFile(t, dir, "a/pic.png", "PNG-BINARY-DATA")
+
+	b, err := okf.LoadBundle(dir)
+	if err != nil {
+		t.Fatalf("LoadBundle failed: %v", err)
+	}
+
+	if len(b.BrokenLinks) != 0 {
+		t.Fatalf("expected 0 broken links for angle-bracket destinations, got %+v", b.BrokenLinks)
+	}
+	if !slices.Contains(b.Graph["a/y"], "a/x") {
+		t.Errorf("expected graph edge a/y -> a/x, got %v", b.Graph["a/y"])
+	}
+	if !slices.Contains(b.Graph["a/y"], "a/a b") {
+		t.Errorf("expected graph edge a/y -> a/a b, got %v", b.Graph["a/y"])
+	}
+	if !slices.Contains(b.Graph["a/a b"], "a/x") {
+		t.Errorf("expected graph edge a/a b -> a/x, got %v", b.Graph["a/a b"])
+	}
+
+	res := okf.Validate(b, okf.ValidateOptions{Strict: true, Drift: true})
+	if !res.IsConformant || !res.GatePassed {
+		t.Fatalf("expected conformant and passing gate, got errors=%v warnings=%v broken=%+v", res.Errors, res.Warnings, res.BrokenLinks)
+	}
+	if len(res.Errors) != 0 || len(res.Warnings) != 0 {
+		t.Fatalf("expected 0 errors and 0 warnings, got errors=%v warnings=%v", res.Errors, res.Warnings)
+	}
+}

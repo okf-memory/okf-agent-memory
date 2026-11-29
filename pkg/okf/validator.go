@@ -316,16 +316,19 @@ func Validate(b *Bundle, opts ValidateOptions) *ValidationResult {
 			return strings.TrimSpace(strings.TrimSuffix(strings.Join(strings.Fields(s), " "), "."))
 		}
 
-		entryRegex := regexp.MustCompile(`(?m)^[*-]\s+\[[^\]]+\]\(([^)\s]+\.md)\)\s*[-–:]\s+(.+)$`)
+		entryRegex := regexp.MustCompile(`(?m)^[*-]\s+\[[^\]]+\]\(\s*(?:<([^<>\r\n]+\.md)>|([^)\s]+\.md))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)\s*[-–:]\s+(.+)$`)
 		for idxPath, idxContent := range b.Indexes {
 			matches := entryRegex.FindAllStringSubmatch(StripFences(idxContent), -1)
 			for _, m := range matches {
 				href := m[1]
+				if href == "" {
+					href = m[2]
+				}
 				rp := b.ResolvePath(idxPath, href)
 				if rp.Kind != PathKindConcept {
 					continue
 				}
-				listingDesc := m[2]
+				listingDesc := m[3]
 				if concept, ok := b.Concepts[rp.ConceptID]; ok && concept.Description != "" {
 					if !strings.Contains(normText(listingDesc), normText(concept.Description)) {
 						res.Warnings = append(res.Warnings, fmt.Sprintf("%s: listing for %s.md differs from concept description", idxPath, rp.ConceptID))
@@ -339,10 +342,10 @@ func Validate(b *Bundle, opts ValidateOptions) *ValidationResult {
 			indexTargets := make(map[string]map[string]bool, len(b.Indexes))
 			for idxPath, idxContent := range b.Indexes {
 				body := StripFences(idxContent)
-				matches := linkRegex.FindAllStringSubmatch(body, -1)
-				targets := make(map[string]bool, len(matches))
-				for _, match := range matches {
-					rp := b.ResolvePath(idxPath, match[1])
+				links := extractMarkdownLinks(body)
+				targets := make(map[string]bool, len(links))
+				for _, href := range links {
+					rp := b.ResolvePath(idxPath, href)
 					if rp.Kind == PathKindConcept && rp.ConceptID != "" {
 						targets[rp.ConceptID] = true
 					}
