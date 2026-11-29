@@ -680,15 +680,11 @@ func (b *Bundle) buildGraph() {
 			switch rp.Kind {
 			case PathKindEmpty, PathKindFragment:
 				continue
-			case PathKindExternal:
-				linkedNodes[id] = true // Outbound external reference prevents false orphan flag
+			case PathKindExternal, PathKindEscapes:
+				// OKF v0.3 §6: values resolving outside the bundle root are external
+				// (ResolvePath refuses local reads); count as outbound reference.
+				linkedNodes[id] = true
 				continue
-			case PathKindEscapes:
-				b.BrokenLinks = append(b.BrokenLinks, BrokenLink{
-					SourceConcept: concept.Path,
-					TargetHref:    href,
-					Reason:        "path traversal denied: target escapes bundle root",
-				})
 			case PathKindReserved:
 				b.BrokenLinks = append(b.BrokenLinks, BrokenLink{
 					SourceConcept: concept.Path,
@@ -723,14 +719,8 @@ func (b *Bundle) buildGraph() {
 			switch rp.Kind {
 			case PathKindConcept:
 				addEdge(id, rp.ConceptID)
-			case PathKindEscapes:
-				b.BrokenLinks = append(b.BrokenLinks, BrokenLink{
-					SourceConcept: concept.Path,
-					TargetHref:    concept.SupersededBy,
-					Reason:        "path traversal denied: superseded_by escapes bundle root",
-				})
-			case PathKindExternal, PathKindEmpty, PathKindFragment:
-				// Non-local target; validated separately if needed.
+			case PathKindExternal, PathKindEscapes, PathKindEmpty, PathKindFragment:
+				// Non-local / external target (OKF v0.3 §6); surfaced as a warning by Validate.
 			default:
 				b.BrokenLinks = append(b.BrokenLinks, BrokenLink{
 					SourceConcept: concept.Path,
@@ -771,16 +761,9 @@ func (b *Bundle) buildGraph() {
 			case PathKindConcept:
 				addEdge(id, rp.ConceptID)
 			case PathKindEscapes:
-				// In v0.2 bundles, sources[].resource commonly cites parent-repo docs (e.g. ../../docs/...);
-				// treat those as external provenance (never read locally) rather than broken bundle links.
-				if pf.name == "sources.resource" && b.IsV02OrEarlier() {
-					continue
-				}
-				b.BrokenLinks = append(b.BrokenLinks, BrokenLink{
-					SourceConcept: concept.Path,
-					TargetHref:    pf.val,
-					Reason:        fmt.Sprintf("path traversal denied: %s escapes bundle root", pf.name),
-				})
+				// OKF v0.3 §6: targets outside the bundle root are external (never read locally);
+				// surfaced as warnings by Validate rather than broken bundle links.
+				continue
 			}
 		}
 	}
@@ -792,15 +775,9 @@ func (b *Bundle) buildGraph() {
 			rp := b.ResolvePath(idxPath, href)
 
 			switch rp.Kind {
-			case PathKindEmpty, PathKindFragment, PathKindExternal, PathKindReserved,
+			case PathKindEmpty, PathKindFragment, PathKindExternal, PathKindEscapes, PathKindReserved,
 				PathKindConcept, PathKindAsset, PathKindSkippedMD, PathKindDirectory:
 				continue
-			case PathKindEscapes:
-				b.BrokenLinks = append(b.BrokenLinks, BrokenLink{
-					SourceConcept: idxPath,
-					TargetHref:    href,
-					Reason:        "path traversal denied: target escapes bundle root",
-				})
 			case PathKindMissing:
 				if strings.HasSuffix(strings.ToLower(rp.RelPath), ".md") {
 					b.BrokenLinks = append(b.BrokenLinks, BrokenLink{

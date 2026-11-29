@@ -215,12 +215,15 @@ func TestV03PathTraversalRejectionCWE22(t *testing.T) {
 		}
 	}
 
-	// Verify validator rejects path traversal across body links and all frontmatter path fields.
+	// Verify OKF v0.3 §6: values resolving outside the bundle root are classified as
+	// external (never read locally by ResolvePath), keep the bundle conformant and
+	// gate-passing under --strict, and surface warnings for frontmatter path fields
+	// and index.md links.
 	dir := t.TempDir()
-	writeTestFile(t, dir, "index.md", "---\nokf_version: \"0.3\"\n---\n\n# Root\n")
+	writeTestFile(t, dir, "index.md", "---\nokf_version: \"0.3\"\n---\n\n# Root\n\n- [Repo README](../README.md)\n")
 	writeTestFile(t, dir, "metrics/bad.md", `---
 type: Attested Computation
-title: Malicious Paths
+title: External Paths
 status: deprecated
 superseded_by: ../../etc/passwd
 resource: ../../etc/shadow
@@ -234,32 +237,41 @@ sources:
     resource: ../../etc/hosts
 ---
 
-See [secret](../../etc/passwd) for details.
+See [ADR](../../docs/a.md) and [code](../../src/a.ts) for details.
 `)
 
 	loaded, err := okf.LoadBundle(dir)
 	if err != nil {
 		t.Fatalf("LoadBundle failed: %v", err)
 	}
+	if len(loaded.BrokenLinks) != 0 {
+		t.Fatalf("expected 0 broken links for external-resolving paths, got %+v", loaded.BrokenLinks)
+	}
 	res := okf.Validate(loaded, okf.ValidateOptions{Strict: true})
-	if res.IsConformant {
-		t.Fatalf("expected IsConformant=false for path traversal bundle")
+	if !res.IsConformant || !res.GatePassed {
+		t.Fatalf("expected IsConformant=true and GatePassed=true per OKF v0.3 §6, got errors=%v gate=%v", res.Errors, res.GateFindings)
+	}
+	if len(res.Errors) != 0 {
+		t.Fatalf("expected 0 errors, got %v", res.Errors)
 	}
 
-	expectedFields := []string{
+	expectedWarnings := []string{
 		"superseded_by",
 		"resource",
 		"computation",
 		"executor.resource",
 		"attester.resource",
 		"sources[0].resource",
-		"link \"../../etc/passwd\"",
+		`index.md: link "../README.md"`,
 	}
-	allErrors := strings.Join(res.Errors, "\n")
-	for _, want := range expectedFields {
-		if !strings.Contains(allErrors, want) {
-			t.Errorf("expected validation error mentioning %q, got:\n%s", want, allErrors)
+	allWarnings := strings.Join(res.Warnings, "\n")
+	for _, want := range expectedWarnings {
+		if !strings.Contains(allWarnings, want) {
+			t.Errorf("expected validation warning mentioning %q, got:\n%s", want, allWarnings)
 		}
+	}
+	if strings.Contains(allWarnings, "../../docs/a.md") || strings.Contains(allWarnings, "../../src/a.ts") {
+		t.Errorf("body links resolving outside bundle root should be treated silently as external, got warnings:\n%s", allWarnings)
 	}
 }
 
@@ -360,5 +372,52 @@ See [x](<x.md>), [spaced](<a b.md>), ![p](<pic.png>), [titled](x.md "X title"), 
 	}
 	if len(res.Errors) != 0 || len(res.Warnings) != 0 {
 		t.Fatalf("expected 0 errors and 0 warnings, got errors=%v warnings=%v", res.Errors, res.Warnings)
+	}
+}
+
+func TestV03BodyAndIndexExternalEscapingLinks(t *testing.T) {
+	// Regression test for #70: body links resolving outside the bundle root are
+	// external per OKF v0.3 §6 (preventing orphan flags, no errors or broken links),
+	// while index.md links outside the bundle root emit a warning without failing --strict.
+	dir := t.TempDir()
+	writeTestFile(t, dir, "index.md", "---\nokf_version: \"0.3\"\n---\n\n# Root\n\n- [README](../README.md)\n")
+	writeTestFile(t, dir, "a/index.md", "# A\n\n- [X](x.md) - Concept X\n- [Y](y.md) - Concept Y\n")
+	writeTestFile(t, dir, "a/x.md", `---
+type: Note
+title: X
+description: Concept X
+---
+
+See [external](https://example.com).
+`)
+	writeTestFile(t, dir, "a/y.md", `---
+type: Note
+title: Y
+description: Concept Y
+---
+
+See [ADR](../../docs/a.md) and [code](../../src/a.ts).
+`)
+
+	b, err := okf.LoadBundle(dir)
+	if err != nil {
+		t.Fatalf("LoadBundle failed: %v", err)
+	}
+	if len(b.BrokenLinks) != 0 {
+		t.Fatalf("expected 0 broken links, got %+v", b.BrokenLinks)
+	}
+	if len(b.Orphans) != 0 {
+		t.Fatalf("expected 0 orphans (external body links count as outbound references), got %v", b.Orphans)
+	}
+
+	res := okf.Validate(b, okf.ValidateOptions{Strict: true})
+	if !res.IsConformant || !res.GatePassed {
+		t.Fatalf("expected IsConformant=true and GatePassed=true, got errors=%v gate=%v", res.Errors, res.GateFindings)
+	}
+	if len(res.Errors) != 0 {
+		t.Fatalf("expected 0 errors, got %v", res.Errors)
+	}
+	if len(res.Warnings) != 1 || !strings.Contains(res.Warnings[0], `index.md: link "../README.md"`) {
+		t.Fatalf("expected exactly 1 warning for index.md ../README.md, got %v", res.Warnings)
 	}
 }

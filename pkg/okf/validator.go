@@ -6,6 +6,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -244,7 +245,7 @@ func Validate(b *Bundle, opts ValidateOptions) *ValidationResult {
 			rp := b.ResolvePath(c.Path, c.SupersededBy)
 			switch rp.Kind {
 			case PathKindEscapes:
-				res.Errors = append(res.Errors, fmt.Sprintf("%s: superseded_by %q escapes bundle root (path traversal denied)", at, c.SupersededBy))
+				res.Warnings = append(res.Warnings, fmt.Sprintf("%s: superseded_by %q resolves outside bundle root (treated as external per OKF v0.3 §6; not read locally)", at, c.SupersededBy))
 			case PathKindExternal:
 				res.Warnings = append(res.Warnings, fmt.Sprintf("%s: superseded_by %q is an external URL, not an in-bundle concept", at, c.SupersededBy))
 			case PathKindConcept:
@@ -256,14 +257,16 @@ func Validate(b *Bundle, opts ValidateOptions) *ValidationResult {
 			}
 		}
 
-		// Unified path-traversal confinement checks for frontmatter path fields (OKF v0.3 §6.2, CWE-22)
+		// OKF v0.3 §6: frontmatter path fields resolving outside the bundle root are external
+		// and MUST NOT be read locally (enforced by ResolvePath). Surface them as warnings
+		// without breaking bundle conformance.
 		checkFrontmatterPath := func(fieldName, val string) {
 			if strings.TrimSpace(val) == "" {
 				return
 			}
 			rp := b.ResolvePath(c.Path, val)
 			if rp.Kind == PathKindEscapes {
-				res.Errors = append(res.Errors, fmt.Sprintf("%s: %s %q escapes bundle root (path traversal denied)", at, fieldName, val))
+				res.Warnings = append(res.Warnings, fmt.Sprintf("%s: %s %q resolves outside bundle root (treated as external per OKF v0.3 §6; not read locally)", at, fieldName, val))
 			}
 		}
 		checkFrontmatterPath("resource", c.Resource)
@@ -296,10 +299,23 @@ func Validate(b *Bundle, opts ValidateOptions) *ValidationResult {
 		}
 	}
 
-	// Report CWE-22 path traversal in Markdown body/index links as conformance errors.
-	for _, bl := range b.BrokenLinks {
-		if bl.Reason == "path traversal denied: target escapes bundle root" {
-			res.Errors = append(res.Errors, fmt.Sprintf("%s: link %q escapes bundle root (path traversal denied)", bl.SourceConcept, bl.TargetHref))
+	// OKF v0.3 §6: flag links in index.md that resolve outside the bundle root as warnings
+	// (without failing --strict or IsConformant) so parent-repo references like "../README.md"
+	// remain visible to maintainers.
+	if len(b.Indexes) > 0 {
+		idxPaths := make([]string, 0, len(b.Indexes))
+		for p := range b.Indexes {
+			idxPaths = append(idxPaths, p)
+		}
+		slices.Sort(idxPaths)
+		for _, idxPath := range idxPaths {
+			body := StripFences(b.Indexes[idxPath])
+			for _, href := range extractMarkdownLinks(body) {
+				rp := b.ResolvePath(idxPath, href)
+				if rp.Kind == PathKindEscapes {
+					res.Warnings = append(res.Warnings, fmt.Sprintf("%s: link %q resolves outside bundle root (treated as external per OKF v0.3 §6; not read locally)", idxPath, href))
+				}
+			}
 		}
 	}
 
