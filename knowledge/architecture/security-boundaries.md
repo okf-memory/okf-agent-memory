@@ -2,7 +2,7 @@
 type: Decision
 title: Bundle Isolation and Mutation Security Boundaries
 description: "Defensive security architecture enforcing canonical bundle boundaries, symlink containment, path traversal prevention for local mutations and for untrusted remote hub, sync and registry input, and frontmatter injection defense."
-generated: { by: agent/mcp, at: "2026-11-21T10:57:43Z" }
+generated: { by: agent/mcp, at: "2026-11-29T09:06:07Z" }
 ---
 
 # Bundle Isolation and Mutation Security Boundaries
@@ -18,7 +18,7 @@ The tooling layer enforces defensive confinement across nine critical choke-poin
 ### 1. Canonical Bundle Confinement (`ensureWithinRoot` & `ResolvePath`)
 All file reads in `LoadBundle` and writes in `SaveConcept`, `UpdateParentIndex`, and `AppendLogEntry` resolve symlinks and compare canonical paths against the bundle root via `filepath.Rel`.
 - Traversal via relative parent references (`..`) or absolute paths escaping the bundle directory is strictly denied.
-- Unified path resolution (`(*Bundle).ResolvePath`, OKF v0.3) enforces CWE-22 confinement across both Markdown body/index links and frontmatter path fields (`resource`, `superseded_by`, `sources[].resource`, `computation`, `executor.resource`, `attester.resource`), rejecting `%2e%2e`, backslashes, Windows drives, and UNC paths.
+- Unified path resolution (`(*Bundle).ResolvePath`, OKF v0.3) enforces CWE-22 read confinement across both Markdown body/index links and frontmatter path fields (`resource`, `superseded_by`, `sources[].resource`, `computation`, `executor.resource`, `attester.resource`), rejecting `%2e%2e`, backslashes, Windows drives, and UNC paths as `PathKindEscapes` so no target outside the bundle root is ever read locally. Per OKF v0.3 §6 (#70), `okf validate` treats escaping concept body links as external outbound references (preserving `is_conformant: true`) and reports escaping `index.md` links and frontmatter path fields as non-blocking `Warnings` while `ResolvePath` and all mutation APIs keep strict CWE-22 confinement intact.
 - The bundle root is absolutised **before** its symlinks are resolved. A relative root under a symlinked working directory (macOS `/tmp` → `/private/tmp`) otherwise stayed unresolved while the target resolved to the real path, and every legitimate write was refused as an escape.
 - Root-reserved files (`index.md`, `log.md`, `AGENTS.md`) cannot be overwritten as arbitrary concept documents regardless of letter case (`strings.EqualFold`). Subdirectory concepts (e.g. `architecture/agents.md`) remain permissible.
 

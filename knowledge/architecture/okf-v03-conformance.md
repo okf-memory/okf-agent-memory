@@ -3,7 +3,7 @@ type: Decision
 title: "OKF v0.3 Conformance, Lifecycle Forwarding & Freshness Architecture"
 description: "Architectural design for OKF v0.3 conformance, v0.2 fallbacks, trust tiers, unified file-relative path resolution, and computed Git freshness signals."
 tags: [okf-v0.3, conformance, trust-tiers, paths, extensions, staleness]
-generated: { by: agent/mcp, at: "2026-11-21T10:57:41Z" }
+generated: { by: agent/mcp, at: "2026-11-29T09:05:45Z" }
 status: stable
 ---
 
@@ -29,12 +29,13 @@ status: stable
 - Historical verifications (`verified.at < generated.at`) remain in the file as audit history without emitting a `GateFinding`, while Scorecard Pillar 2 awards 100 points only for current human verification or human authorship.
 - `team:` is accepted by `IsValidActor` but never satisfies `IsHumanIdentity`.
 
-## 5. Unified File-Relative Path Resolution (`ResolvePath`)
+## 5. Unified File-Relative Path Resolution (`ResolvePath`) & CommonMark Links
+- Markdown link extraction (`extractMarkdownLinks` in `pkg/okf/bundle.go` and `entryRegex` in `pkg/okf/validator.go`) supports CommonMark angle-bracket link destinations (`<x.md>`, `<a b.md>`, `<pic.png>`, `<>`) and optional `"..."` / `'...'` link titles, stripping `<` and `>` delimiters prior to resolution (#69).
 - A single resolver (`(*Bundle).ResolvePath`) handles both Markdown body links and frontmatter path fields (`resource`, `superseded_by`, `sources[].resource`, `computation`, `executor.resource`, `attester.resource`):
   - RFC 3986 scheme -> external URL
   - Leading `/` -> bundle root
   - Otherwise -> relative to containing file's directory (with bundle-root fallback when `IsV02OrEarlier()` is true)
-- Strict CWE-22 path-traversal confinement denies any escape above the bundle root.
+- Strict CWE-22 read confinement in `ResolvePath` classifies any escape above the bundle root as `PathKindEscapes` and never reads outside the bundle root. Per OKF v0.3 §6 (#70), validation treats escaping concept body links as external outbound references (no broken link, no conformance error) and surfaces escaping `index.md` links and frontmatter path fields as non-blocking `Warnings` (`is_conformant: true`, `gate_passed: true` under `--strict`).
 
 ## 6. Runtime Staleness & Progressive Git Freshness
 - Without adding any frontmatter keys, `okf search`, `okf show`, and MCP `okf_search`/`okf_show` compute `trust_tier` and `staleness` (`last_touched_at`, optional `commit`, `provider`).
