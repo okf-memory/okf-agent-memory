@@ -26,9 +26,9 @@ In the current AI agent ecosystem (as of 2026), agent memory architectures gener
 
 ---
 
-### 3. The "LLM Wiki" Paradigm & Google OKF v0.2
+### 3. The "LLM Wiki" Paradigm & Google OKF v0.3
 * **Background:** The concept of **"LLM-maintained Wikis"** formulated by Andrej Karpathy: rather than re-computing unstructured vector RAG chunks on every prompt, the agent actively curates and cross-links a structured markdown knowledge base versioned directly in Git.
-* **Google OKF (Open Knowledge Format):** Google Cloud published OKF v0.2 as an open specification. However, Google's reference bundles and tooling focus primarily on **enterprise data catalogs, tables (BigQuery), and dataset sharing**.
+* **Google OKF (Open Knowledge Format):** Google Cloud published OKF v0.3 as an open specification. However, Google's reference bundles and tooling focus primarily on **enterprise data catalogs, tables (BigQuery), and dataset sharing**.
 
 ---
 
@@ -37,7 +37,7 @@ In the current AI agent ecosystem (as of 2026), agent memory architectures gener
 | Dimension | Managed DBs (Mem0/Letta) | Ad-hoc Markdown (AGENTS.md) | **OKF Agent Memory** |
 | :--- | :--- | :--- | :--- |
 | **Storage Location** | Vector DB / Remote Server | Unstructured Text Files | **Git Repository (`knowledge/`)** |
-| **Data Format** | Proprietary JSON / Embedding Vectors | Unstructured Markdown | **Google OKF v0.2 Standard** (Markdown + Strict YAML Frontmatter) |
+| **Data Format** | Proprietary JSON / Embedding Vectors | Unstructured Markdown | **Google OKF v0.3 Standard** (Markdown + Strict YAML Frontmatter) |
 | **Search Latency** | 150 ms – 800 ms (API call + vector indexing) | None (Full Monolithic Prompt Dump) | **< 300 µs (Pure In-Memory BM25)** |
 | **Runtime Cost** | Recurring token billing for vector embeddings | None | **$0.00 (100% local, offline, zero-token overhead)** |
 | **Transparency** | Low (Opaque embedding vectors) | Complete | **Complete (`git diff`, PR workflows, Human-in-the-Loop)** |
@@ -51,6 +51,6 @@ In the current AI agent ecosystem (as of 2026), agent memory architectures gener
 
 ### Summary
 
-Prior to `okf-agent-memory`, there was **no standardized solution** applying the **Google OKF v0.2 specification** as a **domain-neutral, deterministic long-term memory for coding, research, and technical projects** equipped with a formal behavioral convention and sub-millisecond local tooling (Go CLI/SDK + MCP server).
+Prior to `okf-agent-memory`, there was **no standardized solution** applying the **Google OKF v0.3 specification** as a **domain-neutral, deterministic long-term memory for coding, research, and technical projects** equipped with a formal behavioral convention and sub-millisecond local tooling (Go CLI/SDK + MCP server).
 
 `okf-agent-memory` bridges the simplicity and version-control power of Git/Markdown with the deterministic reliability, fast navigation, and provenance tracking of a formal open standard.

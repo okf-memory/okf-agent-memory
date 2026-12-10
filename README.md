@@ -1,8 +1,8 @@
 # OKF Agent Memory
 
-> **A Domain-Neutral, Git-Native Persistent Project Memory for AI Agents based on the Open Knowledge Format (OKF) v0.2.**
+> **A Domain-Neutral, Git-Native Persistent Project Memory for AI Agents based on the Open Knowledge Format (OKF) v0.3.**
 
-[![Specification](https://img.shields.io/badge/Specification-OKF_v0.2-blue.svg)](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+[![Specification](https://img.shields.io/badge/Specification-OKF_v0.3-blue.svg)](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
 [![Tooling](https://img.shields.io/badge/Tooling-Go_1.26_%7C_Zero_Deps-00ADD8.svg)](pkg/okf)
 [![CI](https://github.com/okf-memory/okf-agent-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/okf-memory/okf-agent-memory/actions/workflows/ci.yml)
 [![Trendshift](https://img.shields.io/badge/Trendshift-%232_Go_Trending-ff5722.svg)](https://trendshift.io/repositories/215663)
@@ -34,7 +34,7 @@ flowchart TD
 
     subgraph PULL["2. Semantic Domain Memory (Pull Layer)"]
         direction TB
-        O1["OKF v0.2 Knowledge Bundle (knowledge/)"]
+        O1["OKF v0.3 Knowledge Bundle (knowledge/)"]
         O2["0 Tokens baseline in system prompt"]
         O3["Selective Retrieval via okf_search / okf_show"]
         O4["Persistent Graph of Decisions, Facts & Runbooks"]
@@ -54,11 +54,11 @@ In DMAA, every agent configuration is structured by a universal composition:
 $$\text{AGENTS.md} = \underbrace{\text{Domain Codex (AAG)}}_{\text{Project Invariants, Tone, Guardrails}} + \underbrace{\text{OKF Memory Bridge}}_{\text{Standardized Triggers: Search-Before-Write}}$$
 
 * **Layer 1: Normative Working Memory (Push Layer)**: A permanent, ultra-compact behavioral codex (capped at 400 tokens) expressed in [**Agent Action Grammar (AAG)**](docs/spec/AGENT_ACTION_GRAMMAR_RFC.md). Loaded at session start, enforcing zero-tolerance invariants.
-* **Layer 2: Semantic Domain Memory (Pull Layer)**: An [**OKF v0.2**](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) knowledge bundle (`knowledge/`) that consumes **0 tokens at baseline** and is queried on-demand in microseconds.
+* **Layer 2: Semantic Domain Memory (Pull Layer)**: An [**OKF v0.3**](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) knowledge bundle (`knowledge/`) that consumes **0 tokens at baseline** and is queried on-demand in microseconds.
 
 ```mermaid
 flowchart TD
-    L1["1. OKF v0.2 Specification<br/>(Normative Markdown & YAML Format)"]
+    L1["1. OKF v0.3 Specification<br/>(Normative Markdown & YAML Format)"]
     L2["2. Agent Memory Convention & DMAA<br/>(Dual-Memory Model, Search-Before-Write, Trust)"]
     L3["3. Agent Skill & AAG Codex<br/>(Agent Action Grammar, Workflows, Triggers)"]
     L4["4. Tooling Layer: Go Library & CLI<br/>(Deterministic Parsing, Validation, BM25, MCP)"]
@@ -79,7 +79,7 @@ flowchart TD
 * **Blazing Fast Performance (<300µs Search, ~4ms Graph Validation)**: In-memory BM25 retrieval and bundle validation execute in microseconds without VM spin-up or network roundtrips.
 * **100% Git-Native & Zero Vendor Lock-in**: Everything is version-controlled plain text. Inspect, audit, and review your agent's memory using standard `git diff` and `git log`. No external database required.
 * **Zero API Costs for Memory Retrieval**: Local lexical BM25 indexing eliminates recurring vector embedding API costs and network roundtrips.
-* **Built on Google OKF v0.2**: Uses the open standard format for agent knowledge with full support for provenance (`sources`), trust tiers (`generated` vs. `verified`), and lifecycle metadata (`status`, `stale_after`).
+* **Built on Google OKF v0.3**: Uses the open standard format for agent knowledge with full support for provenance (`sources`), trust tiers (`generated` vs. `verified`), and lifecycle metadata (`status`, `stale_after`).
 * **Solves Context Bloat & Memory Rot**: Employs **Progressive Disclosure** (hierarchical `index.md` files and link graphs) so agents only load the exact concepts they need.
 * **Search-Before-Write Principle**: Mandates querying existing memory before authoring, preventing concept duplication and hallucinated divergence.
 * **Governance & Code-to-Knowledge Binding**: Bind architecture decisions directly to source files via `code_refs` and query active constraints/holds via `--for-path` before modifying code.
@@ -239,7 +239,7 @@ By default, all four scopes (`project`, `vendor`, `user`, `system`) are active. 
 
 ```yaml
 ---
-okf_version: "0.2"
+okf_version: "0.3"
 scopes: [project, vendor]
 ---
 ```
@@ -254,7 +254,7 @@ Evaluate knowledge bundles across three weighted pillars to eliminate "reproduci
 
 1. **Epistemic Maintenance (35%):** Invariant version-bound facts without `stale_after` remain 100% valid by default; penalties apply only to lapsed review deadlines or deprecated status.
 2. **Human Stewardship (35%):** Strictly distinguishes verified human sign-offs (`verified.by: human/*` or `user/*`) from unreviewed synthetic bot dumps. Non-human verifications earn 0 stewardship points.
-3. **Graph Integrity (30%):** Strict OKF v0.2 graph health (0 broken links, 0 orphans, valid DAG).
+3. **Graph Integrity (30%):** Strict OKF v0.3 graph health (0 broken links, 0 orphans, valid DAG).
 
 ```bash
 # Human-readable scorecard breakdown with Grade (A-F)
@@ -280,7 +280,7 @@ Scaffold the complete OKF Agent Memory architecture into any new or existing rep
 ```
 
 This automatically sets up:
-* `knowledge/` — OKF v0.2 compliant persistent memory bundle (`index.md`, `log.md`)
+* `knowledge/` — OKF v0.3 compliant persistent memory bundle (`index.md`, `log.md`)
 * `.agents/skills/okf-memory/` — Embedded agent skill definition and capability guides
 * `AGENTS.md` — Project-tailored operating instructions for AI coding agents
 * `Makefile` — Convenience tasks for validation (`make validate`) and search (`make search q="..."`)
@@ -326,7 +326,7 @@ okf-agent-memory/
 │   ├── security/           # Data governance, secret prevention & adversarial security audits
 │   ├── project/            # Project roadmap, release playbook & multi-agent testing
 │   └── releases/           # Versioned release notes & changelog archive (v0.1.0 - v0.9.1)
-├── examples/               # Domain-neutral reference DMAA projects (AGENTS.md + OKF v0.2 knowledge/)
+├── examples/               # Domain-neutral reference DMAA projects (AGENTS.md + OKF v0.3 knowledge/)
 │   ├── books/              # Literature & editorial analysis repository
 │   ├── coaching/           # Executive coaching & client session repository
 │   └── software/           # Microservices architecture & ADR engineering repository
@@ -383,7 +383,7 @@ make check
 * [Project Roadmap & Milestones](docs/project/ROADMAP.md) — Phased development plan.
 * [Release Playbook](docs/project/playbooks/RELEASE_PLAYBOOK.md) — Versioning, CI/CD pipeline, and distribution procedures.
 * [Release Notes & History](docs/releases/README.md) — Versioned changelogs and historical release notes archive.
-* [OKF v0.2 Compatibility Matrix](docs/spec/OKF-COMPATIBILITY.md) — Specification validation analysis.
+* [OKF v0.3 Compatibility Matrix](docs/spec/OKF-COMPATIBILITY.md) — Specification validation analysis.
 * [Why OKF Agent Memory?](knowledge/project/value-proposition.md) — Detailed value proposition & differentiators.
 * [Alternatives & Ecosystem Comparison](docs/project/ALTERNATIVES.md) — Comparison with Mem0, Letta, and ad-hoc markdown files.
 

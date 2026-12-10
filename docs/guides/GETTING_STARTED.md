@@ -69,7 +69,7 @@ okf bootstrap /path/to/my-project --name "My Project Name"
 
 This scaffolds four components into your project:
 
-1. **`knowledge/`**: An OKF v0.2 bundle with root `index.md` and `log.md`.
+1. **`knowledge/`**: An OKF v0.3 bundle with root `index.md` and `log.md`.
 2. **`.agents/skills/okf-memory/`**: Machine-readable skill guides for AI coding agents.
 3. **`AGENTS.md`**: Agent instructions detailing the *Search-Before-Write* rule and validation workflow.
 4. **`Makefile`**: Handy shortcuts (`make validate`, `make search q="..."`).
@@ -173,7 +173,7 @@ sequenceDiagram
 3. **Persist Durable Discoveries**:
    If an architectural decision, non-obvious bug fix, or domain rule was created, the agent records it via `okf create` or `okf update`.
 4. **Validate & Audit**:
-   Run `okf validate knowledge --strict` before closing the session to guarantee 100% OKF v0.2 conformance.
+   Run `okf validate knowledge --strict` before closing the session to guarantee 100% OKF v0.3 conformance.
 
 ---
 

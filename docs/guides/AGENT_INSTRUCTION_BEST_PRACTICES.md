@@ -141,7 +141,7 @@ To preserve context windows during long-running sessions, instructions can be co
 
 ### Complete Example in AAG Syntax:
 ```markdown
-# AGENTS.md — OKF Memory v0.2 Protocol
+# AGENTS.md — OKF Memory v0.3 Protocol
 
 ## 1. Constraints (RFC 2119)
 - MUST okf_search before code/concept generation.

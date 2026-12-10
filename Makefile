@@ -94,7 +94,7 @@ build-benchmark:
 install:
 	@go install -ldflags="$(LDFLAGS)" ./cmd/okf
 
-## validate: Run strict OKF v0.2 validation on the knowledge/ bundle
+## validate: Run strict OKF v0.3 validation on the knowledge/ bundle
 validate: build
 	@$(BIN) validate $(BUNDLE) --strict --drift
 

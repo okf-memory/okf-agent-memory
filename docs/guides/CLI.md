@@ -1,6 +1,6 @@
 # OKF CLI & MCP Reference
 
-The `okf` executable provides deterministic parsing, in-memory BM25 search, automated bookkeeping, and bundle validation for **Open Knowledge Format (OKF) v0.2** corpora.
+The `okf` executable provides deterministic parsing, in-memory BM25 search, automated bookkeeping, and bundle validation for **Open Knowledge Format (OKF) v0.3** corpora.
 
 ---
 
@@ -275,7 +275,7 @@ okf changes [bundle-path] --since <date|duration> [--until <date|duration>] [--l
 
 ### 7. `init`
 
-Initializes a bare OKF v0.2 bundle in a target directory with standard `index.md` (declaring `okf_version: "0.2"`) and `log.md`.
+Initializes a bare OKF v0.3 bundle in a target directory with standard `index.md` (declaring `okf_version: "0.3"`) and `log.md`.
 
 ```bash
 okf init [directory-path]

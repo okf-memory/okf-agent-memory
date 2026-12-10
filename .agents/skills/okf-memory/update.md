@@ -26,7 +26,7 @@ When new discoveries invalidate an earlier assumption or decision:
 ### Example: Evolving an Architecture Concept
 ```markdown
 ---
-okf_version: "0.2"
+okf_version: "0.3"
 id: architecture/database
 type: Architecture
 title: Primary Database Architecture

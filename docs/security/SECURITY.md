@@ -32,7 +32,7 @@ Agents and tools must enforce an absolute prohibition against persisting the fol
 
 ## 3. Provenance & Trust Tiers
 
-OKF v0.2 enforces explicit provenance separation:
+OKF v0.3 enforces explicit provenance separation:
 
 ### 1. `generated` (Agent Attribution)
 When an agent creates or modifies a concept, it must record its identity:

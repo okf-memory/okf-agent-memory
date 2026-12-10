@@ -64,7 +64,7 @@ Before touching code, discover governing constraints or active freezes:
 ### Resulting Concept File (`knowledge/decisions/adr-008-connection-pooling.md`):
 ```markdown
 ---
-okf_version: "0.2"
+okf_version: "0.3"
 id: decisions/adr-008-connection-pooling
 type: Decision
 title: "ADR-008: HikariCP Connection Pool Sizing"
