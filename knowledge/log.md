@@ -1,7 +1,8 @@
-## 2026-11-29
-* **Release**: Published version v0.9.1: CommonMark angle-bracket link destinations and optional link titles (#69), OKF v0.3 §6 external classification for out-of-bundle links and frontmatter path fields (#70), and `golang.org/x/crypto` / `golang.org/x/sys` dependency updates.
+## 2026-12-10
+* **Release**: Published version v0.9.2: aligned Homebrew formula, embedded agent skill assets, reference example bundles, README, guides, and security/alternatives docs with OKF v0.3, and bumped `golang.org/x/crypto` (`v0.61.0`) / `golang.org/x/sys` (`v0.51.0`).
 
 ## 2026-11-29
+* **Release**: Published version v0.9.1: CommonMark angle-bracket link destinations and optional link titles (#69), OKF v0.3 §6 external classification for out-of-bundle links and frontmatter path fields (#70), and `golang.org/x/crypto` / `golang.org/x/sys` dependency updates.
 * **Update** [2026-11-29T09:06:07Z]: Updated concept `architecture/security-boundaries.md`. — Clarify CWE-22 read confinement in ResolvePath vs OKF v0.3 §6 external link classification in validation (#70).
 * **Update** [2026-11-29T09:05:45Z]: Updated concept `architecture/okf-v03-conformance.md`. — Document CommonMark angle-bracket links (#69) and OKF v0.3 §6 external path classification (#70) for v0.9.1.
 * **Release**: Published version v0.9.1: CommonMark angle-bracket link destinations and optional link titles (#69), OKF v0.3 §6 external classification for out-of-bundle links and frontmatter path fields (#70), and `golang.org/x/crypto` / `golang.org/x/sys` dependency updates.

@@ -4,6 +4,7 @@ Historical release notes for **OKF Agent Memory**.
 
 | Version | Release Date | Highlights |
 | :--- | :--- | :--- |
+| [**v0.9.2**](./v0.9.2.md) | 2026-12-10 | OKF v0.3 Alignment for Homebrew Formula, Embedded Agent Skill Assets, Reference Example Bundles (`examples/`), README, Guides, and Security/Alternatives Documentation; Go `x/crypto` (`v0.61.0`) & `x/sys` (`v0.51.0`) Dependency Bumps |
 | [**v0.9.1**](./v0.9.1.md) | 2026-11-29 | CommonMark Angle-Bracket Link Destinations & Link Titles (#69), OKF v0.3 §6 External Path Classification for Out-of-Bundle Links & Frontmatter Path Fields (#70), Go `x/crypto` & `x/sys` Dependency Bumps |
 | [**v0.9.0**](./v0.9.0.md) | 2026-11-21 | OKF v0.3 Conformance (root `index.md` metadata, lossless `x-` extensions, `superseded_by` forwarding, v0.3 `TrustTier` & `team:` actors, unified file-relative paths with v0.2 fallback — breaking), Programmatic Write Protection (`x-okf-memory-protected` & `hold` downgrade guard), `okf changes --since` / `okf_changes` + `change_note`, `stale_after` Write Support, Computed Trust Tiers & Opt-In Git Freshness (`--with-git-freshness`, `--drift-git`) |
 | [**v0.8.0**](./v0.8.0.md) | 2026-11-05 | Bundle Scope Isolation (`scopes` in root `index.md`), Two-Stage Local Write Concurrency Protection, Multi-Writer Conflict Fork Hashing (#60, PR #66), Automatic SSoT Symlinks in `okf bootstrap`, Removal of `--scope bundle` Alias (breaking) |
