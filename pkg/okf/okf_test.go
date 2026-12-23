@@ -211,6 +211,63 @@ func TestSearchSupportsUnicodeTerms(t *testing.T) {
 	}
 }
 
+func TestSearchFindsCJKPhrasesInsideSentences(t *testing.T) {
+	b := &okf.Bundle{
+		Concepts: map[string]*okf.Concept{
+			"notes": {
+				ID:          "notes",
+				Title:       "對話整理成 knowledge 的流程",
+				Description: "只萃取結論，不保存逐字稿。",
+				Body:        "踩到的坑要留下根因與解法。",
+			},
+			"search": {
+				ID:          "search",
+				Title:       "OKF知識搜尋",
+				Description: "先搜尋再寫入。",
+			},
+			"server": {
+				ID:    "server",
+				Title: "検索サーバーの設定",
+			},
+		},
+		Graph:        map[string][]string{},
+		InboundGraph: map[string][]string{},
+	}
+
+	tests := []struct {
+		query string
+		want  string // top result, or empty for no results
+	}{
+		{"對話", "notes"},
+		{"逐字稿", "notes"},
+		{"根因", "notes"},
+		{"如何整理對話", "notes"},
+		{"知識", "search"},
+		{"okf", "search"},
+		{"OKF知識", "search"},
+		{"尋", "search"},
+		{"サーバー", "server"},
+		{"検索", "server"},
+		{"量子力學", ""},
+		// Shares single characters with "notes" and "search", but no bigram.
+		{"對知", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.query, func(t *testing.T) {
+			results := b.Search(tt.query, 5)
+			if tt.want == "" {
+				if len(results) != 0 {
+					t.Fatalf("Search(%q) = %#v, want no results", tt.query, results)
+				}
+				return
+			}
+			if len(results) == 0 || results[0].ConceptID != tt.want {
+				t.Fatalf("Search(%q) = %#v, want top result %s", tt.query, results, tt.want)
+			}
+		})
+	}
+}
+
 func TestSearchUsesConceptIDToBreakScoreTies(t *testing.T) {
 	b := &okf.Bundle{
 		Concepts: map[string]*okf.Concept{
