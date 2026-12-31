@@ -32,6 +32,16 @@ type SearchResult struct {
 }
 
 func tokenize(s string) []string {
+	return tokenizeWords(s, true)
+}
+
+// tokenizeQuery splits a search query like tokenize, but represents CJK runs of
+// two or more characters by bigrams only.
+func tokenizeQuery(s string) []string {
+	return tokenizeWords(s, false)
+}
+
+func tokenizeWords(s string, unigrams bool) []string {
 	f := func(c rune) bool {
 		asciiDelimiter := (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && (c < '0' || c > '9')
 		if !asciiDelimiter {
@@ -46,7 +56,7 @@ func tokenize(s string) []string {
 	var out []string
 	for _, w := range raw {
 		if w != "" {
-			out = append(out, w)
+			out = appendWordTokens(out, w, unigrams)
 		}
 	}
 	return out
@@ -224,7 +234,7 @@ func (b *Bundle) SearchAdvanced(opts SearchOptions) ([]SearchResult, error) {
 			}
 		}
 
-		qTokens := tokenize(query)
+		qTokens := tokenizeQuery(query)
 		if len(qTokens) == 0 {
 			return []SearchResult{}, nil
 		}

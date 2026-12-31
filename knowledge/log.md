@@ -1,3 +1,6 @@
+## 2026-12-23
+* **Update** [2026-12-23T06:29:39Z]: Updated concept `architecture/search-tokenization.md`. — Add CJK bigram segmentation for Chinese and Japanese search
+
 ## 2026-12-10
 * **Release**: Published version v0.9.2: aligned Homebrew formula, embedded agent skill assets, reference example bundles, README, guides, and security/alternatives docs with OKF v0.3, and bumped `golang.org/x/crypto` (`v0.61.0`) / `golang.org/x/sys` (`v0.51.0`).
 
